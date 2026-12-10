@@ -8,62 +8,61 @@
 
 ## FIRST و FOLLOW
 
-```text
-Nonterminal | FIRST | FOLLOW
-Program | EOF bool final int void | $
-Globals | bool final int void ε | EOF
-GlobalDecl | bool final int void | EOF bool final int void
-GlobalTail | ( ; = [ | EOF bool final int void
-ValueType | bool int | IDENT
-FunctionTail | ( | EOF bool final int void
-ParamsOpt | bool int ε | )
-ParamList | bool int | )
-ParamsTail | , ε | )
-Param | bool int | ) ,
-VarCore | bool int | ;
-VarTail | = [ ε | ;
-ArrayInitOpt | = ε | ;
-ScalarInitOpt | = ε | ;
-ArrayInitializer | { | ;
-ConstDecl | final | ( - EOF IDENT INT_LIT bool break continue else false final for if int not print return true void while { }
-Block | { | ( - EOF IDENT INT_LIT bool break continue else false final for if int not print return true void while { }
-Statements | ( - IDENT INT_LIT bool break continue false final for if int not print return true while { ε | }
-Statement | ( - IDENT INT_LIT bool break continue false final for if int not print return true while { | ( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }
-ExprStmtTail | = ε | ;
-IfStmt | if | ( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }
-ElseOpt | else ε | ( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }
-WhileStmt | while | ( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }
-ForStmt | for | ( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }
-ForInitOpt | IDENT bool int ε | ;
-ForInit | IDENT bool int | ;
-ForPostOpt | IDENT ε | )
-ForPost | IDENT | )
-ForPostTail | ++ -- = | )
-LValue | IDENT | ++ -- =
-IndexOpt | [ ε | ++ -- =
-ExprOpt | ( - IDENT INT_LIT false not true ε | ;
-Expr | ( - IDENT INT_LIT false not true | ) , ; = ] }
-OrExpr | ( - IDENT INT_LIT false not true | ) , ; = ] }
-OrTail | or ε | ) , ; = ] }
-AndExpr | ( - IDENT INT_LIT false not true | ) , ; = ] or }
-AndTail | and ε | ) , ; = ] or }
-EqExpr | ( - IDENT INT_LIT false not true | ) , ; = ] and or }
-EqTail | != == ε | ) , ; = ] and or }
-RelExpr | ( - IDENT INT_LIT false not true | != ) , ; = == ] and or }
-RelTail | < <= > >= ε | != ) , ; = == ] and or }
-AddExpr | ( - IDENT INT_LIT false not true | != ) , ; < <= = == > >= ] and or }
-AddTail | + - ε | != ) , ; < <= = == > >= ] and or }
-MulExpr | ( - IDENT INT_LIT false not true | != ) + , - ; < <= = == > >= ] and or }
-MulTail | % * / ε | != ) + , - ; < <= = == > >= ] and or }
-UnaryExpr | ( - IDENT INT_LIT false not true | != % ) * + , - / ; < <= = == > >= ] and or }
-PostfixExpr | ( IDENT INT_LIT false true | != % ) * + , - / ; < <= = == > >= ] and or }
-PostfixTail | ++ -- ε | != % ) * + , - / ; < <= = == > >= ] and or }
-Primary | ( IDENT INT_LIT false true | != % ) * + ++ , - -- / ; < <= = == > >= ] and or }
-PrimaryTail | ( [ ε | != % ) * + ++ , - -- / ; < <= = == > >= ] and or }
-ArgsOpt | ( - IDENT INT_LIT false not true ε | )
-ArgList | ( - IDENT INT_LIT false not true | )
-ExprListTail | , ε | ) }
-```
+| Nonterminal | FIRST | FOLLOW |
+| --- | --- | --- |
+| `Program` | `EOF bool final int void` | `$` |
+| `Globals` | `bool final int void ε` | `EOF` |
+| `GlobalDecl` | `bool final int void` | `EOF bool final int void` |
+| `GlobalTail` | `( ; = [` | `EOF bool final int void` |
+| `ValueType` | `bool int` | `IDENT` |
+| `FunctionTail` | `(` | `EOF bool final int void` |
+| `ParamsOpt` | `bool int ε` | `)` |
+| `ParamList` | `bool int` | `)` |
+| `ParamsTail` | `, ε` | `)` |
+| `Param` | `bool int` | `) ,` |
+| `VarCore` | `bool int` | `;` |
+| `VarTail` | `= [ ε` | `;` |
+| `ArrayInitOpt` | `= ε` | `;` |
+| `ScalarInitOpt` | `= ε` | `;` |
+| `ArrayInitializer` | `{` | `;` |
+| `ConstDecl` | `final` | `( - EOF IDENT INT_LIT bool break continue else false final for if int not print return true void while { }` |
+| `Block` | `{` | `( - EOF IDENT INT_LIT bool break continue else false final for if int not print return true void while { }` |
+| `Statements` | `( - IDENT INT_LIT bool break continue false final for if int not print return true while { ε` | `}` |
+| `Statement` | `( - IDENT INT_LIT bool break continue false final for if int not print return true while {` | `( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }` |
+| `ExprStmtTail` | `= ε` | `;` |
+| `IfStmt` | `if` | `( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }` |
+| `ElseOpt` | `else ε` | `( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }` |
+| `WhileStmt` | `while` | `( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }` |
+| `ForStmt` | `for` | `( - IDENT INT_LIT bool break continue else false final for if int not print return true while { }` |
+| `ForInitOpt` | `IDENT bool int ε` | `;` |
+| `ForInit` | `IDENT bool int` | `;` |
+| `ForPostOpt` | `IDENT ε` | `)` |
+| `ForPost` | `IDENT` | `)` |
+| `ForPostTail` | `++ -- =` | `)` |
+| `LValue` | `IDENT` | `++ -- =` |
+| `IndexOpt` | `[ ε` | `++ -- =` |
+| `ExprOpt` | `( - IDENT INT_LIT false not true ε` | `;` |
+| `Expr` | `( - IDENT INT_LIT false not true` | `) , ; = ] }` |
+| `OrExpr` | `( - IDENT INT_LIT false not true` | `) , ; = ] }` |
+| `OrTail` | `or ε` | `) , ; = ] }` |
+| `AndExpr` | `( - IDENT INT_LIT false not true` | `) , ; = ] or }` |
+| `AndTail` | `and ε` | `) , ; = ] or }` |
+| `EqExpr` | `( - IDENT INT_LIT false not true` | `) , ; = ] and or }` |
+| `EqTail` | `!= == ε` | `) , ; = ] and or }` |
+| `RelExpr` | `( - IDENT INT_LIT false not true` | `!= ) , ; = == ] and or }` |
+| `RelTail` | `< <= > >= ε` | `!= ) , ; = == ] and or }` |
+| `AddExpr` | `( - IDENT INT_LIT false not true` | `!= ) , ; < <= = == > >= ] and or }` |
+| `AddTail` | `+ - ε` | `!= ) , ; < <= = == > >= ] and or }` |
+| `MulExpr` | `( - IDENT INT_LIT false not true` | `!= ) + , - ; < <= = == > >= ] and or }` |
+| `MulTail` | `% * / ε` | `!= ) + , - ; < <= = == > >= ] and or }` |
+| `UnaryExpr` | `( - IDENT INT_LIT false not true` | `!= % ) * + , - / ; < <= = == > >= ] and or }` |
+| `PostfixExpr` | `( IDENT INT_LIT false true` | `!= % ) * + , - / ; < <= = == > >= ] and or }` |
+| `PostfixTail` | `++ -- ε` | `!= % ) * + , - / ; < <= = == > >= ] and or }` |
+| `Primary` | `( IDENT INT_LIT false true` | `!= % ) * + ++ , - -- / ; < <= = == > >= ] and or }` |
+| `PrimaryTail` | `( [ ε` | `!= % ) * + ++ , - -- / ; < <= = == > >= ] and or }` |
+| `ArgsOpt` | `( - IDENT INT_LIT false not true ε` | `)` |
+| `ArgList` | `( - IDENT INT_LIT false not true` | `)` |
+| `ExprListTail` | `, ε` | `) }` |
 
 ## تولیدهای شماره‌دار و جدول پراکنده
 
