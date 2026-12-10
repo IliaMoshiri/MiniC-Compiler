@@ -1,83 +1,67 @@
-(* Baseline: Phase 1.pdf, Section 6, pages 4 and 5.
-   The productions reproduce the official grammar. Proposed decisions appear
-   in comments below and are pending where indicated.
-   Quoted text denotes a literal terminal. Square brackets mark optional
-   elements, and braces mark zero or more repetitions.
-   Ident and IntLit are token categories. Their exact patterns are open in L1.
-   LPAREN/RPAREN and LBRACK/RBRACK are parenthesis and bracket token kinds. *)
+(* MiniC Phase 1: implemented syntax for programs without recovery errors.
+   Quoted text is a literal token. [ ... ] is optional and { ... } repeats.
+   IDENT and INT_LIT are Lexer token kinds. EOF is the end-of-input marker.
+   Whitespace and comments are consumed by the Lexer. *)
 
-Program        ::= { GlobalDecl | FunctionDecl }
-GlobalDecl     ::= VarDecl | ConstDecl
-VarDecl        ::= Type Ident [ LBRACK IntLit RBRACK ] [ "=" Expr ] ";"
-ConstDecl      ::= "final" Type Ident "=" Expr ";"
-Type           ::= "int" | "bool" | "void"
-FunctionDecl   ::= Type Ident LPAREN [ ParamList ] RPAREN Block
-ParamList      ::= Param { "," Param }
-Param          ::= Type Ident
-Block          ::= "{" { Statement } "}"
+Program          ::= { GlobalDecl } EOF
+GlobalDecl       ::= ConstDecl
+                   | ValueType IDENT ( FunctionTail | VarTail ";" )
+                   | "void" IDENT FunctionTail
 
-Statement      ::= VarDecl
-                 | ConstDecl
-                 | AssignStmt
-                 | IfStmt
-                 | WhileStmt
-                 | ForStmt
-                 | ReturnStmt
-                 | PrintStmt
-                 | Block
-                 | ExprStmt
+ValueType        ::= "int" | "bool"
+FunctionTail     ::= "(" [ ParamList ] ")" Block
+ParamList        ::= Param { "," Param }
+Param            ::= ValueType IDENT
 
-AssignStmt     ::= LValue "=" Expr ";"
-LValue         ::= Ident [ LBRACK Expr RBRACK ]
-IfStmt         ::= "if" LPAREN Expr RPAREN Statement [ "else" Statement ]
-WhileStmt      ::= "while" LPAREN Expr RPAREN Statement
-ForStmt        ::= "for" LPAREN [ Init ] ";" [ Expr ] ";" [ Post ] RPAREN Statement
-Init           ::= VarDecl | LValue "=" Expr
-Post           ::= LValue "++" | LValue "--" | LValue "=" Expr
-ReturnStmt     ::= "return" [ Expr ] ";"
-PrintStmt      ::= "print" Expr ";"
-ExprStmt       ::= Expr ";"
+VarCore          ::= ValueType IDENT VarTail
+VarTail          ::= "[" INT_LIT "]" [ "=" ArrayInitializer ]
+                   | [ "=" Expr ]
+ArrayInitializer ::= "{" Expr { "," Expr } "}"
+ConstDecl        ::= "final" ValueType IDENT "=" Expr ";"
 
-Expr           ::= OrExpr
-OrExpr         ::= AndExpr { "or" AndExpr }
-AndExpr        ::= EqExpr { "and" EqExpr }
-EqExpr         ::= RelExpr { "==" RelExpr | "!=" RelExpr }
-RelExpr        ::= AddExpr { "<" AddExpr | ">" AddExpr | "<=" AddExpr | ">=" AddExpr }
-AddExpr        ::= MulExpr { "+" MulExpr | "-" MulExpr }
-MulExpr        ::= UnaryExpr { "*" UnaryExpr | "/" UnaryExpr | "%" UnaryExpr }
-UnaryExpr      ::= "not" UnaryExpr | "-" UnaryExpr | PostfixExpr
-PostfixExpr    ::= Primary { "++" | "--" }
-Primary        ::= IntLit
-                 | "true"
-                 | "false"
-                 | Ident
-                 | Ident LPAREN [ ArgList ] RPAREN
-                 | Ident LBRACK Expr RBRACK
-                 | LPAREN Expr RPAREN
-ArgList        ::= Expr { "," Expr }
+Block            ::= "{" { Statement } "}"
+Statement        ::= VarCore ";"
+                   | ConstDecl
+                   | Block
+                   | IfStmt
+                   | WhileStmt
+                   | ForStmt
+                   | "return" [ Expr ] ";"
+                   | "print" Expr ";"
+                   | "break" ";"
+                   | "continue" ";"
+                   | Expr [ "=" Expr ] ";"
 
-(* Proposed changes and open questions. See decisions.md for the decision IDs.
+IfStmt           ::= "if" "(" Expr ")" Statement [ "else" Statement ]
+WhileStmt        ::= "while" "(" Expr ")" Statement
+ForStmt          ::= "for" "(" [ ForInit ] ";" [ Expr ] ";" [ ForPost ] ")" Statement
+ForInit          ::= VarCore | LValue "=" Expr
+ForPost          ::= LValue ( "++" | "--" | "=" Expr )
+LValue           ::= IDENT [ "[" Expr "]" ]
 
-   G1: For an array declaration with an initializer, the proposed rule is
-       ArrayInitializer ::= "{" Expr { "," Expr } "}"
-       The official example establishes the brace form. List details are open.
-   G2: Define VarDeclCore without the terminating semicolon. Let VarDecl
-       consume the terminator and let Init use VarDeclCore. ForStmt consumes
-       both header semicolons.
-   G3: Add "break" ";" and "continue" ";" to Statement, pending approval.
-   G4: ValueType ::= "int" | "bool"
-       ReturnType ::= ValueType | "void"
-       This split reflects the explicit restriction in Section 5.1.
-   G5: Attach else to the nearest unmatched if, pending approval.
-   G6: The precedence table lists "=". Expr has no assignment production.
-   G7: UnaryExpr includes "-". Postfix repetition and operand restrictions
-       are open.
-   G8: Program is nullable. The specification gives no main requirement.
-   S1: Document the equality type rules and associativity explicitly.
-   L1-L4: Review lexical policies and the 1.5 example separately.
+Expr             ::= OrExpr
+OrExpr           ::= AndExpr { "or" AndExpr }
+AndExpr          ::= EqExpr { "and" EqExpr }
+EqExpr           ::= RelExpr { ( "==" | "!=" ) RelExpr }
+RelExpr          ::= AddExpr { ( "<" | "<=" | ">" | ">=" ) AddExpr }
+AddExpr          ::= MulExpr { ( "+" | "-" ) MulExpr }
+MulExpr          ::= UnaryExpr { ( "*" | "/" | "%" ) UnaryExpr }
+UnaryExpr        ::= ( "not" | "-" ) UnaryExpr | PostfixExpr
+PostfixExpr      ::= Primary { "++" | "--" }
+Primary          ::= INT_LIT | "true" | "false" | "(" Expr ")"
+                   | IDENT [ "(" [ ArgList ] ")" | "[" Expr "]" ]
+ArgList          ::= Expr { "," Expr }
 
-   Parser documentation should cover left factoring Type Ident at the top
-   level, Ident in Primary, and LValue in Post. For assignment versus an
-   expression statement, make the decision after consuming the shared
-   prefix. Explain that decision and the else conflict in the parsing table.
-*)
+(* Parser rules that accompany this EBNF:
+   - If else is available, the nearest unmatched if consumes it.
+   - In Expr [ "=" Expr ] ";", the optional assignment requires an
+     Identifier or ArrayAccess AST on the left. A GroupExpr is not an LValue.
+   - The Parser recognizes ForInit and ForPost by parsing the shared
+     expression prefix and checking the AST shape. The LValue rules above
+     describe the forms accepted in those positions.
+   - Repeated binary operators at a level are folded left into the AST.
+     Prefix unary operators recurse, and postfix operators bind more tightly.
+   - Postfix operand types, writability, and repeated updates are checked
+     during Semantic Analysis. Loop placement of break and continue, array
+     initializer types and length, and function return types are also checked
+     during Semantic Analysis. *)
