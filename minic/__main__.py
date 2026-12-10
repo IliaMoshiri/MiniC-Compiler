@@ -6,10 +6,9 @@ from pathlib import Path
 from . import ast_nodes as ast
 from .diagnostics import Diagnostic
 from .lexer import tokenize
-from .parser import ParseError
-from .program_parser import parse_program
 from .semantic import SemanticResult, analyze
 from .symbols import Symbol
+from .syntax_recovery import parse_with_recovery
 from .tokens import SourcePosition, TokenKind
 
 
@@ -109,12 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     lexed = tokenize(source)
     if lexed.diagnostics:
         return _program_error(lexed.diagnostics)
-    try:
-        program = parse_program(lexed.tokens)
-    except ParseError as error:
-        return _program_error((error.diagnostic,))
+    parsed = parse_with_recovery(lexed.tokens)
+    if parsed.program is None:
+        return _program_error(parsed.diagnostics)
 
-    result = analyze(program)
+    result = analyze(parsed.program)
     if result.diagnostics:
         return _program_error(result.diagnostics)
 
