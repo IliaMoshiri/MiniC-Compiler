@@ -1,1 +1,0 @@
-"""MiniC Phase 1 front-end package."""
